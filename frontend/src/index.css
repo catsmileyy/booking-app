@@ -1,0 +1,64 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e8e9df;
+  background: #111716;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --ink: #e8e9df;
+  --muted: #9ba39c;
+  --muted-dim: #78827b;
+  --canvas: #111716;
+  --surface: #19211f;
+  --surface-raised: #202a27;
+  --line: rgba(221, 229, 217, 0.11);
+  --accent: #d3a66c;
+  --accent-bright: #e3bc83;
+  --danger: #ed8e7c;
+  --serif: Georgia, "Times New Roman", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--canvas);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #111716;
+  background: var(--accent-bright);
+}
+
+#root {
+  min-height: 100vh;
+}

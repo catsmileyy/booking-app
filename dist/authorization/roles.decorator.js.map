@@ -1,0 +1,1 @@
+{"version":3,"file":"roles.decorator.js","sourceRoot":"","sources":["../../src/authorization/roles.decorator.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,WAAW,EAAE,MAAM,gBAAgB,CAAC;AAG7C,MAAM,CAAC,MAAM,wBAAwB,GAAG,eAAe,CAAC;AAExD,MAAM,UAAU,KAAK,CAAC,GAAG,KAAiB;IACxC,OAAO,WAAW,CAAC,wBAAwB,EAAE,KAAK,CAAC,CAAC;AACtD,CAAC"}

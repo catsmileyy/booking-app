@@ -1,0 +1,36 @@
+import { AuthorizationService } from '@nestjs/authorization';
+import { DataSource, Repository } from 'typeorm';
+import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface.js';
+import { Booking, BookingStatus } from '../database/entities/booking.entity.js';
+import { RoomsService } from '../rooms/rooms.service.js';
+import { CreateBookingDto } from './dto/create-booking.dto.js';
+import { UpdateBookingDto } from './dto/update-booking.dto.js';
+import type { BookingResponseDto } from './dto/booking-response.dto.js';
+import type { BookingStatusCountDto } from './dto/booking-status-count.dto.js';
+import type { MonthlyBookingCountDto } from './dto/monthly-booking-count.dto.js';
+import type { MonthlyBookingCountQueryDto } from './dto/monthly-booking-count-query.dto.js';
+export declare class BookingsService {
+    private readonly bookingsRepository;
+    private readonly dataSource;
+    private readonly roomsService;
+    private readonly authorization;
+    constructor(bookingsRepository: Repository<Booking>, dataSource: DataSource, roomsService: RoomsService, authorization: AuthorizationService);
+    findAll(user: AuthenticatedUser): Promise<BookingResponseDto[]>;
+    findOne(id: number, user: AuthenticatedUser): Promise<BookingResponseDto>;
+    getStatusCounts(user: AuthenticatedUser): Promise<BookingStatusCountDto[]>;
+    getMonthlyBookingCounts(query: MonthlyBookingCountQueryDto, user: AuthenticatedUser): Promise<MonthlyBookingCountDto[]>;
+    completeFinishedBookings(): Promise<void>;
+    cancelUnconfirmedBookings(): Promise<void>;
+    create(data: CreateBookingDto, user: AuthenticatedUser): Promise<BookingResponseDto>;
+    replace(id: number, data: CreateBookingDto, user: AuthenticatedUser): Promise<BookingResponseDto>;
+    update(id: number, data: UpdateBookingDto, user: AuthenticatedUser): Promise<BookingResponseDto>;
+    updateStatus(id: number, status: BookingStatus.CONFIRMED | BookingStatus.REJECTED, user: AuthenticatedUser): Promise<BookingResponseDto>;
+    cancel(id: number, user: AuthenticatedUser): Promise<BookingResponseDto>;
+    updateCancellationFee(id: number, cancellationFee: number, user: AuthenticatedUser): Promise<BookingResponseDto>;
+    private createVisibleBookingsQuery;
+    private findVisibleBooking;
+    private getBookableRoom;
+    private saveBooking;
+    private mutateBooking;
+    private saveWithOverlapCheck;
+}
