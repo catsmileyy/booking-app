@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type {
-  Booking,
   RoomAvailabilityInterval,
 } from '../api/types';
-import { ApiError, api } from '../api/client';
+import { api } from '../api/client';
 import { useAuth } from '../auth/useAuth';
 import { CalendarDatePicker } from '../components/CalendarDatePicker';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
 import { useRoom } from '../hooks/useRoom';
 import { getBangkokDate } from '../utils/dates';
+import {
+  getReservationDraft,
+  type ReservationCheckoutIntent,
+} from './checkout-intent';
 
 type AvailabilityState =
   | {
@@ -53,14 +56,25 @@ function getAvailableStartHours(
 export function ReservationPage() {
   const { roomId } = useParams();
   const { accessToken } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { state: roomState, retry: retryRoom } = useRoom(roomId);
   const today = getBangkokDate();
+  const draft = getReservationDraft(location.state);
+  const restoredDraft =
+    draft && draft.room.id === Number(roomId) ? draft : null;
   const [now, setNow] = useState(() => Date.now());
-  const [selectedDate, setSelectedDate] = useState(today);
-  const [durationHours, setDurationHours] = useState(1);
-  const [guestCount, setGuestCount] = useState('1');
+  const [selectedDate, setSelectedDate] = useState(
+    restoredDraft?.date ?? today,
+  );
+  const [durationHours, setDurationHours] = useState(
+    restoredDraft?.durationHours ?? 1,
+  );
+  const [guestCount, setGuestCount] = useState(
+    String(restoredDraft?.guestCount ?? 1),
+  );
   const [selectedStartHour, setSelectedStartHour] = useState<number | null>(
-    null,
+    restoredDraft?.startHour ?? null,
   );
   const [availabilityRetry, setAvailabilityRetry] = useState(0);
   const [availabilityState, setAvailabilityState] =
@@ -71,7 +85,6 @@ export function ReservationPage() {
     guestCount?: string;
   }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [booking, setBooking] = useState<Booking | null>(null);
 
   useEffect(() => {
     const intervalId = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -173,58 +186,37 @@ export function ReservationPage() {
 
     setFormErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+    if (selectedStartHour === null) {
+      setSubmitError('Choose an available start time.');
+      return;
+    }
     if (!accessToken) {
       setSubmitError('Your session has expired. Please sign in again.');
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      const createdBooking = await api.createBooking(accessToken, {
+    const intent: ReservationCheckoutIntent = {
+      kind: 'reservation',
+      room: {
+        id: room.id,
+        name: room.name,
+        hourlyRate: room.hourlyRate,
+      },
+      booking: {
         roomId: room.id,
         startAt: `${selectedDate}T${String(selectedStartHour).padStart(2, '0')}:00:00+07:00`,
         durationHours,
         guestCount: numericGuestCount,
-      });
-      setBooking(createdBooking);
-    } catch (error: unknown) {
-      if (error instanceof ApiError && error.status === 409) {
-        setSelectedStartHour(null);
-        setFormErrors({});
-        setAvailabilityRetry((attempt) => attempt + 1);
-        setSubmitError(
-          'That time was just booked by someone else. Availability is refreshing; choose another time once it loads.',
-        );
-      } else {
-        setSubmitError(getErrorMessage(error));
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+      },
+      date: selectedDate,
+      startHour: selectedStartHour,
+      durationHours,
+      guestCount: numericGuestCount,
+      subtotal,
+    };
 
-  if (booking && room) {
-    return (
-      <div className="reservation-page">
-        <section className="reservation-confirmation" role="status">
-          <p className="card-kicker">REQUEST RECEIVED</p>
-          <h1>Your room is requested.</h1>
-          <p>
-            Booking #{booking.id} for {room.name} on {selectedDate} at{' '}
-            {String(selectedStartHour).padStart(2, '0')}:00 Bangkok time has
-            been submitted. Its current status is {booking.status.toLowerCase()}.
-          </p>
-          <div className="reservation-confirmation-actions">
-            <Link className="primary-button" to="/customer/bookings">
-              View my bookings
-            </Link>
-            <Link className="secondary-button" to="/customer">
-              Browse more rooms
-            </Link>
-          </div>
-        </section>
-      </div>
-    );
+    setIsSubmitting(true);
+    navigate('/customer/checkout', { state: intent });
   }
 
   return (
@@ -441,10 +433,11 @@ export function ReservationPage() {
               </div>
             </aside>
 
-            <p className="reservation-policy">
-              New bookings are submitted as pending. If you cancel, the
+            {/* <p className="reservation-policy">
+              Review and confirm checkout to submit your booking as pending.
+              No payment will be processed or recorded. If you cancel, the
               cancellation fee is 10% of the booking subtotal.
-            </p>
+            </p> */}
 
             {submitError && (
               <p className="reservation-submit-error" role="alert">
@@ -461,7 +454,7 @@ export function ReservationPage() {
                 availableStartHours.length === 0
               }
             >
-              {isSubmitting ? 'Submitting request…' : 'Request reservation'}
+              {isSubmitting ? 'Opening checkout…' : 'Request reservation'}
             </button>
           </form>
         </section>

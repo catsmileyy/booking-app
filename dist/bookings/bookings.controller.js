@@ -127,15 +127,15 @@ __decorate([
     Roles(UserRole.STAFF, UserRole.ADMIN),
     ApiOperation({
         summary: 'Get monthly booking counts for a date range',
-        description: 'Counts bookings of every status by their start month in Asia/Bangkok time. The inclusive date range uses YYYY-MM-DD calendar dates. Every month in the range is returned, with zero for months without bookings.',
+        description: 'Counts all bookings and reports revenue by their start month in Asia/Bangkok time. Revenue includes subtotals for confirmed/completed bookings and cancellation fees for cancelled bookings; pending/rejected bookings are excluded. This is derived from booking values, not verified payment transactions. The inclusive date range uses YYYY-MM-DD calendar dates. Every month in the range is returned, with zeros when there are no bookings or revenue.',
     }),
     ApiOkResponse({
         type: MonthlyBookingCountDto,
         isArray: true,
         example: [
-            { month: '2030-01', count: 18 },
-            { month: '2030-02', count: 0 },
-            { month: '2030-03', count: 22 },
+            { month: '2030-01', count: 18, revenue: '1250.00' },
+            { month: '2030-02', count: 0, revenue: '0.00' },
+            { month: '2030-03', count: 22, revenue: '980.00' },
         ],
     }),
     __param(0, Query()),

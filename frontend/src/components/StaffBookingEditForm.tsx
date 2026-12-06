@@ -157,11 +157,11 @@ export function StaffBookingEditForm({
           <p className="card-kicker">EDIT BOOKING</p>
           <h3>Booking #{booking.id}</h3>
         </div>
-        <p>
+        {/* <p>
           Status is not editable here. Room or duration changes recalculate the
           subtotal and default cancellation fee; you can adjust either amount
           before saving.
-        </p>
+        </p> */}
       </div>
 
       <div className="staff-booking-edit-fields">

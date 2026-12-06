@@ -15,6 +15,8 @@ import { CustomerAccountPage } from './pages/CustomerAccountPage'
 import { RoomDetailPage } from './pages/RoomDetailPage'
 import { RoomManagementPage } from './pages/RoomManagementPage'
 import { ReservationPage } from './pages/ReservationPage'
+import { PaymentPage } from './pages/PaymentPage'
+import { CheckoutScanPage } from './pages/CheckoutScanPage'
 import { RoomsPage } from './pages/RoomsPage'
 import { StaffAccountPage } from './pages/StaffAccountPage'
 import './App.css'
@@ -121,6 +123,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginRoute />} />
       <Route path="/register" element={<RegistrationRoute />} />
+      <Route path="/checkout/scan/:token" element={<CheckoutScanPage />} />
       <Route element={<AppShell />}>
         <Route index element={<HomeRedirect />} />
         <Route path="customer" element={<RoomsPage />} />
@@ -134,8 +137,16 @@ export default function App() {
               element={<ReservationPage />}
             />
             <Route
+              path="customer/checkout"
+              element={<PaymentPage />}
+            />
+            <Route
               path="customer/bookings"
               element={<BookingsPage />}
+            />
+            <Route
+              path="customer/bookings/:bookingId/checkout"
+              element={<PaymentPage />}
             />
             <Route
               path="customer/bookings/:bookingId"

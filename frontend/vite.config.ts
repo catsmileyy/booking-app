@@ -8,6 +8,9 @@ export default defineConfig(({ mode }) => {
     process.env.ROOM_BOOKING_API_PROXY_TARGET ||
     env.ROOM_BOOKING_API_PROXY_TARGET ||
     'http://localhost:3000'
+  const scanHostname =
+    process.env.VITE_CHECKOUT_SCAN_HOSTNAME ||
+    env.VITE_CHECKOUT_SCAN_HOSTNAME
 
   return {
     plugins: [react()],
@@ -18,6 +21,7 @@ export default defineConfig(({ mode }) => {
       clearMocks: true,
     },
     server: {
+      allowedHosts: scanHostname ? [`${scanHostname}.local`] : undefined,
       proxy: {
         '/api/v1': {
           target: proxyTarget,

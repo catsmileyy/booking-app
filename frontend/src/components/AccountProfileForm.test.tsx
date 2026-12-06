@@ -69,4 +69,38 @@ describe('customer account form', () => {
       'Your account details have been updated.',
     )
   })
+
+  it('shows themed inline validation for invalid email and password values', async () => {
+    const user = userEvent.setup()
+    render(<AccountProfileForm />)
+
+    const emailInput = screen.getByLabelText('Email')
+    expect(emailInput.closest('form')).toHaveAttribute('novalidate')
+    await user.clear(emailInput)
+    await user.type(emailInput, 'dog')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Enter a valid email address.',
+    )
+    expect(screen.getByRole('alert')).toHaveClass('account-validation-alert')
+    expect(emailInput).toHaveAttribute('aria-invalid', 'true')
+    expect(api.updateOwnCustomerProfile).not.toHaveBeenCalled()
+
+    await user.clear(emailInput)
+    await user.type(emailInput, 'jordan@example.test')
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.type(screen.getByLabelText('New password'), 'short')
+    await user.type(screen.getByLabelText('Confirm new password'), 'short')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Use at least 8 characters with uppercase and lowercase letters, a number, and one of @$!%*?&.',
+    )
+    expect(screen.getByLabelText('New password')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(api.updateOwnCustomerProfile).not.toHaveBeenCalled()
+  })
 })

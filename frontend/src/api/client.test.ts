@@ -64,4 +64,45 @@ describe('API client authentication', () => {
 
     unsubscribe()
   })
+
+  it('creates and polls an authenticated checkout scan while allowing public scan acknowledgement', async () => {
+    const session = {
+      token: 'f04de6f8-0eec-47dc-8ba3-c473548f288f',
+      expiresAt: '2030-06-15T02:05:00.000Z',
+    }
+    fetchMock
+      .mockResolvedValueOnce(createResponse(201, session))
+      .mockResolvedValueOnce(
+        createResponse(200, { status: 'pending', expiresAt: session.expiresAt }),
+      )
+      .mockResolvedValueOnce(
+        createResponse(200, { status: 'scanned', expiresAt: session.expiresAt }),
+      )
+
+    await expect(
+      api.createCheckoutScanSession('customer-token'),
+    ).resolves.toEqual(session)
+    await expect(
+      api.getCheckoutScanStatus('customer-token', session.token),
+    ).resolves.toMatchObject({ status: 'pending' })
+    await expect(
+      api.acknowledgeCheckoutScan(session.token),
+    ).resolves.toMatchObject({ status: 'scanned' })
+
+    const [createUrl, createOptions] = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit & { headers: Headers },
+    ]
+    expect(createUrl).toBe('/api/v1/checkout-scans')
+    expect(createOptions.headers.get('Authorization')).toBe(
+      'Bearer customer-token',
+    )
+
+    const [scanUrl, scanOptions] = fetchMock.mock.calls[2] as [
+      string,
+      RequestInit & { headers: Headers },
+    ]
+    expect(scanUrl).toBe(`/api/v1/checkout-scans/${session.token}/scan`)
+    expect(scanOptions.headers.has('Authorization')).toBe(false)
+  })
 })

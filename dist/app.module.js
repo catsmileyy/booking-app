@@ -19,6 +19,7 @@ import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AuthorizationModule } from './authorization/authorization.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
+import { CheckoutScansModule } from './checkout-scans/checkout-scans.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -35,6 +36,7 @@ AppModule = __decorate([
             RoomsModule,
             BookingsModule,
             ReviewsModule,
+            CheckoutScansModule,
             ConfigModule.forRoot({
                 isGlobal: true,
             }),

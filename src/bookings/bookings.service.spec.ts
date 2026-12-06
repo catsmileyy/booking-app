@@ -433,8 +433,8 @@ describe('BookingsService', () => {
 
   it('returns monthly booking counts grouped by start month', async () => {
     queryBuilder.getRawMany.mockResolvedValue([
-      { month: '2030-01', count: '6' },
-      { month: '2030-03', count: '9' },
+      { month: '2030-01', count: '6', revenue: '125.50' },
+      { month: '2030-03', count: '9', revenue: '45.00' },
     ]);
 
     await expect(
@@ -443,11 +443,23 @@ describe('BookingsService', () => {
         { id: 8, username: 'staff', role: UserRole.STAFF },
       ),
     ).resolves.toEqual([
-      { month: '2030-01', count: 6 },
-      { month: '2030-02', count: 0 },
-      { month: '2030-03', count: 9 },
+      { month: '2030-01', count: 6, revenue: '125.50' },
+      { month: '2030-02', count: 0, revenue: '0.00' },
+      { month: '2030-03', count: 9, revenue: '45.00' },
     ]);
 
+    expect(queryBuilder.addSelect).toHaveBeenCalledWith(
+      expect.stringContaining(
+        `WHEN booking.status IN ('${BookingStatus.CONFIRMED}', '${BookingStatus.COMPLETED}') THEN booking.subtotal`,
+      ),
+      'revenue',
+    );
+    expect(queryBuilder.addSelect).toHaveBeenCalledWith(
+      expect.stringContaining(
+        `WHEN booking.status = '${BookingStatus.CANCELLED}' THEN booking.cancellation_fee`,
+      ),
+      'revenue',
+    );
     expect(queryBuilder.select).toHaveBeenCalledWith(
       expect.stringContaining(
         "DATE_TRUNC('month', booking.startAt AT TIME ZONE 'Asia/Bangkok')",

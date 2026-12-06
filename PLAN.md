@@ -126,7 +126,7 @@ Business rules:
 7. Only the booking owner can view or cancel their own booking; staff/admin can manage bookings according to role policy.
 8. Assigned staff/admin can confirm or reject pending bookings and cancel bookings when appropriate.
 9. The cancellation fee is 10% of the subtotal, rounded to the nearest cent. Staff/admin may adjust it, including waiving it to zero; do not apply time-based conditions.
-10. Reports must count bookings using a documented status and date definition.
+10. Reports must count bookings using a documented status and date definition. Staff overview revenue is grouped by booking start month in Asia/Bangkok time and includes confirmed/completed booking subtotals plus cancellation fees for cancelled bookings; pending/rejected bookings are excluded. Clearly identify these figures as booking values, not verified payments received.
 
 ## 6. Backend Implementation Plan
 
@@ -209,7 +209,8 @@ Business rules:
 - Room detail page with description, amenities, capacity, and hourly rate.
 - Reservation form with a date control that immediately loads available start-time options for a default one-hour booking; include duration selection, guest count, subtotal, policy notice, loading/empty/error states, validation, and submission feedback. Refresh options when the date or duration changes and prevent selection of unavailable times.
 - Protected booking history page with customer-owned bookings, status, and details; staff can access the all-bookings view.
-- Booking detail/cancellation flow showing cancellation policy and calculated fee.
+- Booking detail/cancellation flow showing cancellation policy and calculated fee. Customers with a non-zero cancellation fee proceed through checkout before cancellation; zero-fee cancellations skip checkout.
+- Reservation checkout appears before booking creation, with a demo QR scan that must be acknowledged by a second device before confirmation is enabled. Create the booking as `PENDING` only after the customer confirms; do not create or hold a booking while checkout is open. The scan does not verify or process payment, and scan sessions expire after five minutes.
 - Customer account page to update profile details/password or delete their account.
 - Login and registration pages; after login, return the user to the page that required authentication.
 
@@ -228,6 +229,7 @@ Business rules:
 - Disable booking submission while a request is in progress.
 - Treat displayed availability as a current snapshot: recheck on the server when creating the booking and clearly report if another customer books the slot first.
 - Never trust client-side availability as the final check; display server errors clearly.
+- Submit reservation and cancellation API requests only after checkout confirmation. Keep checkout frontend-only and payment-provider agnostic; use existing APIs and do not represent checkout confirmation as a real or recorded payment.
 - Make the essential flows usable on desktop and mobile screen widths.
 
 ## 8. Testing Strategy
@@ -270,6 +272,7 @@ The assignment explicitly requires Jest for backend unit tests. The backend uses
 - [x] Test the API client bearer-token and 401 authentication behavior.
 - [x] Test protected-route behavior for anonymous users, customers, staff, and admins.
 - [x] Test reservation availability updates, customer password-change validation, and staff room-form validation/submission.
+- [x] Test that checkout requires an acknowledged demo QR scan before reservation creation or fee-based cancellation, zero-fee cancellations skip checkout, and reservation conflicts return customers to time selection.
 - [x] Run frontend type-check, lint, and production build.
 
 ## 9. Docker and Local Development
@@ -347,7 +350,7 @@ Do not merge until mentor feedback has been addressed or explicitly documented.
 
 ## 12. Definition of Done
 
-- [ ] Customer can register, log in, browse/search rooms, view details, choose a date and see booked intervals, choose a non-overlapping start time and duration, request the booking with guest count, view history, and cancel according to policy.
+- [ ] Customer can register, log in, browse/search rooms, view details, choose a date and see booked intervals, choose a non-overlapping start time and duration, request the booking with guest count, view history, and cancel according to policy. Reservation creation and non-zero-fee customer cancellation require an acknowledged demo QR scan before confirmation; zero-fee cancellations skip checkout. The scan does not verify or process payment.
 - [ ] All staff can manage rooms, rates, amenities, capacity, and booking statuses; admins can manage customer, staff, and admin accounts.
 - [ ] Admin and staff/customer permissions are enforced server-side.
 - [ ] JWT authentication works for protected API and frontend routes.

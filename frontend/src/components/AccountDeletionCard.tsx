@@ -67,11 +67,11 @@ export function AccountDeletionCard({
       <div>
         <p className="card-kicker">ACCOUNT REMOVAL</p>
         <h2 id="delete-account-title">Delete your account</h2>
-        <p>
+        {/* <p>
           This permanently removes your {accountType} account. If related
           booking records prevent deletion, the server will explain why and
           your account will remain active.
-        </p>
+        </p> */}
       </div>
 
       {!isConfirmingDelete ? (

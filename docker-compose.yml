@@ -59,6 +59,8 @@ services:
       target: development
     environment:
       ROOM_BOOKING_API_PROXY_TARGET: http://backend:3000
+      VITE_CHECKOUT_SCAN_HOSTNAME: ${COMPUTERNAME:-}
+      VITE_CHECKOUT_SCAN_BASE_URL: ${VITE_CHECKOUT_SCAN_BASE_URL:-}
       CHOKIDAR_USEPOLLING: "true"
     ports:
       - "${FRONTEND_PORT:-5173}:5173"

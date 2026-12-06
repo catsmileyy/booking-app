@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
 import type { Booking } from '../api/types';
 import { useAuth } from '../auth/useAuth';
@@ -43,6 +43,7 @@ function getStatusLabel(status: Booking['status']) {
 export function BookingDetailPage() {
   const { bookingId } = useParams();
   const { accessToken, user } = useAuth();
+  const navigate = useNavigate();
   const parsedBookingId = Number(bookingId);
   const isValidBookingId =
     bookingId !== undefined &&
@@ -129,6 +130,17 @@ export function BookingDetailPage() {
     } finally {
       setIsCancelling(false);
     }
+  }
+
+  function continueCancellation() {
+    if (!booking || !isCancelable) return;
+
+    if (!isStaff && Number(booking.cancellationFee) > 0) {
+      navigate(`/customer/bookings/${booking.id}/checkout`);
+      return;
+    }
+
+    void cancelBooking();
   }
 
   return (
@@ -274,14 +286,14 @@ export function BookingDetailPage() {
                   >
                     <p className="card-kicker">PLEASE CONFIRM</p>
                     <h2 id="cancel-confirmation-title">
-                      Cancel this reservation?
+                      {Number(booking.cancellationFee) > 0 && !isStaff
+                        ? 'Review cancellation fee?'
+                        : 'Cancel this reservation?'}
                     </h2>
                     <p>
-                      This will mark the booking as cancelled. The cancellation
-                      fee currently set for it is{' '}
-                      <strong>{formatCurrency(booking.cancellationFee)}</strong>.
-                      The standard policy is 10% of the subtotal; staff may
-                      adjust the fee.
+                      {Number(booking.cancellationFee) > 0 && !isStaff
+                        ? `You will review the cancellation fee of ${formatCurrency(booking.cancellationFee)} on the next screen. The booking will only be cancelled after you confirm checkout. No payment will be processed or recorded.`
+                        : `This will mark the booking as cancelled. The cancellation fee is ${formatCurrency(booking.cancellationFee)}.`}
                     </p>
                     {cancellationError && (
                       <div className="booking-cancel-error" role="alert">
@@ -311,9 +323,13 @@ export function BookingDetailPage() {
                         className="booking-cancel-button"
                         type="button"
                         disabled={isCancelling}
-                        onClick={cancelBooking}
+                        onClick={continueCancellation}
                       >
-                        {isCancelling ? 'Cancelling…' : 'Confirm cancellation'}
+                        {isCancelling
+                          ? 'Cancelling…'
+                          : Number(booking.cancellationFee) > 0 && !isStaff
+                            ? 'Continue to checkout'
+                            : 'Confirm cancellation'}
                       </button>
                     </div>
                   </div>

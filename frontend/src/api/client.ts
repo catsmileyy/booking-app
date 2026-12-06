@@ -1,5 +1,7 @@
 import type {
   Booking,
+  CheckoutScanSession,
+  CheckoutScanStatus,
   BookingStatusCount,
   CreateBookingRequest,
   CreateRoomRequest,
@@ -252,6 +254,32 @@ export const api = {
 
   getBooking(token: string, bookingId: number, signal?: AbortSignal) {
     return request<Booking>(`/bookings/${bookingId}`, { token, signal })
+  },
+
+  createCheckoutScanSession(token: string, signal?: AbortSignal) {
+    return request<CheckoutScanSession>('/checkout-scans', {
+      method: 'POST',
+      token,
+      signal,
+    })
+  },
+
+  getCheckoutScanStatus(
+    token: string,
+    scanToken: string,
+    signal?: AbortSignal,
+  ) {
+    return request<CheckoutScanStatus>(
+      `/checkout-scans/${encodeURIComponent(scanToken)}`,
+      { token, signal },
+    )
+  },
+
+  acknowledgeCheckoutScan(scanToken: string, signal?: AbortSignal) {
+    return request<CheckoutScanStatus>(
+      `/checkout-scans/${encodeURIComponent(scanToken)}/scan`,
+      { method: 'POST', signal },
+    )
   },
 
   cancelBooking(token: string, bookingId: number) {

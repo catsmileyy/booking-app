@@ -42,6 +42,16 @@ export interface TokenResponse {
   expiresIn: number
 }
 
+export interface CheckoutScanSession {
+  token: string
+  expiresAt: string
+}
+
+export interface CheckoutScanStatus {
+  status: 'pending' | 'scanned'
+  expiresAt: string
+}
+
 export interface Room {
   id: number
   name: string
@@ -120,6 +130,7 @@ export type UpdateBookingRequest = Partial<CreateBookingRequest> & {
 export interface MonthlyBookingCount {
   month: string
   count: number
+  revenue: string
 }
 
 export interface BookingStatusCount {

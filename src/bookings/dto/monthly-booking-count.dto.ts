@@ -10,4 +10,12 @@ export class MonthlyBookingCountDto {
 
   @ApiProperty({ minimum: 0, example: 18 })
   count: number;
+
+  @ApiProperty({
+    description:
+      'Booking revenue grouped by start month. Confirmed and completed bookings use their subtotal; cancelled bookings use their cancellation fee. Amounts are decimal strings.',
+    example: '1250.00',
+    pattern: '^\\d+\\.\\d{2}$',
+  })
+  revenue: string;
 }

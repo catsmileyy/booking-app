@@ -115,6 +115,16 @@ export class BookingsService {
         'month',
       )
       .addSelect('COUNT(booking.id)', 'count')
+      .addSelect(
+        `ROUND(COALESCE(SUM(
+          CASE
+            WHEN booking.status IN ('${BookingStatus.CONFIRMED}', '${BookingStatus.COMPLETED}') THEN booking.subtotal
+            WHEN booking.status = '${BookingStatus.CANCELLED}' THEN booking.cancellation_fee
+            ELSE 0
+          END
+        ), 0), 2)::text`,
+        'revenue',
+      )
       .where(
         `(CAST(:startDate AS date) AT TIME ZONE '${reportingTimeZone}') <= booking.startAt`,
         { startDate: query.startDate },
@@ -127,14 +137,18 @@ export class BookingsService {
         `DATE_TRUNC('month', booking.startAt AT TIME ZONE '${reportingTimeZone}')`,
       )
       .orderBy('month', 'ASC')
-      .getRawMany<{ month: string; count: string }>();
-    const countsByMonth = new Map(
-      rows.map(({ month, count }) => [month, Number(count)]),
+      .getRawMany<{ month: string; count: string; revenue: string }>();
+    const valuesByMonth = new Map(
+      rows.map(({ month, count, revenue }) => [
+        month,
+        { count: Number(count), revenue },
+      ]),
     );
 
     return getMonthsInRange(query.startDate, query.endDate).map((month) => ({
       month,
-      count: countsByMonth.get(month) ?? 0,
+      count: valuesByMonth.get(month)?.count ?? 0,
+      revenue: valuesByMonth.get(month)?.revenue ?? '0.00',
     }));
   }
 

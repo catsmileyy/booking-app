@@ -12,6 +12,7 @@ import { getBangkokDate } from '../utils/dates'
 type DashboardData = {
   statusCounts: BookingStatusCount[]
   monthlyCounts: MonthlyBookingCount[]
+  revenueAvailable: boolean
 }
 
 type DashboardLoadState =
@@ -37,6 +38,27 @@ function formatMonth(month: string) {
     month: 'short',
     timeZone: 'UTC',
   }).format(new Date(`${month}-01T00:00:00Z`))
+}
+
+function toCents(amount: string) {
+  const [whole = '0', fraction = ''] = amount.split('.')
+  return (
+    BigInt(whole) * 100n +
+    BigInt(fraction.padEnd(2, '0').slice(0, 2))
+  )
+}
+
+function hasRevenueValues(monthlyCounts: MonthlyBookingCount[]) {
+  return monthlyCounts.every(
+    ({ revenue }) =>
+      typeof revenue === 'string' && /^\d+\.\d{2}$/.test(revenue),
+  )
+}
+
+function formatCurrencyCents(amount: bigint) {
+  const dollars = amount / 100n
+  const cents = String(amount % 100n).padStart(2, '0')
+  return `$${dollars.toLocaleString('en-US')}.${cents}`
 }
 
 export function DashboardPage() {
@@ -82,7 +104,11 @@ export function DashboardPage() {
           setDashboardState({
             key,
             status: 'success',
-            data: { statusCounts, monthlyCounts },
+            data: {
+              statusCounts,
+              monthlyCounts,
+              revenueAvailable: hasRevenueValues(monthlyCounts),
+            },
           })
         }
       })
@@ -116,6 +142,25 @@ export function DashboardPage() {
           0,
         )
       : 0
+  const annualRevenueCents =
+    currentState.status === 'success' &&
+    currentState.data.revenueAvailable
+      ? currentState.data.monthlyCounts.reduce(
+          (total, { revenue }) => total + toCents(revenue),
+          0n,
+        )
+      : null
+  const maxMonthlyRevenueCents =
+    currentState.status === 'success' &&
+    currentState.data.revenueAvailable
+      ? currentState.data.monthlyCounts.reduce(
+          (max, { revenue }) => {
+            const amount = toCents(revenue)
+            return amount > max ? amount : max
+          },
+          0n,
+        )
+      : 0n
 
   return (
     <div className="dashboard-page">
@@ -155,10 +200,10 @@ export function DashboardPage() {
           </button>
         </div>
       </div>
-      <p className="dashboard-report-scope">
+      {/* <p className="dashboard-report-scope">
         The monthly report uses this year. Status totals include all booking
         dates.
-      </p>
+      </p> */}
 
       {currentState.status === 'loading' && (
         <LoadingState label={`Loading ${year} booking reports`} />
@@ -204,6 +249,37 @@ export function DashboardPage() {
                 </div>
               ))}
             </dl>
+          </section>
+
+          <section
+            className="dashboard-revenue-section"
+            aria-labelledby="dashboard-revenue-title"
+          >
+            <div className="dashboard-section-heading">
+              <div>
+                <p className="card-kicker">REVENUE OVERVIEW</p>
+                <h2 id="dashboard-revenue-title">Revenue in {year}</h2>
+              </div>
+              <span>By booking start date</span>
+            </div>
+            {annualRevenueCents === null ? (
+              <p className="dashboard-revenue-warning" role="status">
+                Revenue data is unavailable from the server. Restart the
+                backend to load the updated report.
+              </p>
+            ) : (
+              <>
+                <p className="dashboard-annual-revenue">
+                  {formatCurrencyCents(annualRevenueCents)}
+                </p>
+                {/* <p className="dashboard-revenue-note">
+                  Includes confirmed and completed booking subtotals plus
+                  cancellation fees for cancelled bookings. Pending and
+                  rejected bookings are excluded. This is a booking-value
+                  estimate, not a record of verified payments received.
+                </p> */}
+              </>
+            )}
           </section>
 
           <section
@@ -253,6 +329,61 @@ export function DashboardPage() {
               })}
             </ol>
           </section>
+
+          {annualRevenueCents !== null && (
+            <section
+              className="dashboard-monthly-section"
+              aria-labelledby="dashboard-monthly-revenue-title"
+            >
+            <div className="dashboard-section-heading">
+              <div>
+                <p className="card-kicker">REVENUE BY MONTH</p>
+                <h2 id="dashboard-monthly-revenue-title">
+                  Monthly revenue in {year}
+                </h2>
+              </div>
+              <span>By booking start date</span>
+            </div>
+
+            {annualRevenueCents === 0n && (
+              <p className="dashboard-no-bookings">
+                No qualifying booking values or cancellation fees for {year}.
+              </p>
+            )}
+
+            <ol className="dashboard-monthly-chart dashboard-revenue-chart">
+              {currentState.data.monthlyCounts.map(({ month, revenue }) => {
+                const revenueCents = toCents(revenue)
+                const barWidth =
+                  maxMonthlyRevenueCents > 0n
+                    ? Number(
+                        (revenueCents * 10_000n) / maxMonthlyRevenueCents,
+                      ) / 100
+                    : 0
+
+                return (
+                  <li key={month}>
+                    <span className="dashboard-month-label">
+                      {formatMonth(month)}
+                    </span>
+                    <span
+                      className="dashboard-month-track"
+                      aria-hidden="true"
+                    >
+                      <span
+                        className="dashboard-month-bar"
+                        style={{ width: `${barWidth}%` }}
+                      />
+                    </span>
+                    <span className="dashboard-month-count">
+                      {formatCurrencyCents(revenueCents)}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+            </section>
+          )}
         </>
       )}
     </div>

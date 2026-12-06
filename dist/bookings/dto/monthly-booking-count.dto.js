@@ -11,6 +11,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class MonthlyBookingCountDto {
     month;
     count;
+    revenue;
 }
 __decorate([
     ApiProperty({
@@ -24,4 +25,12 @@ __decorate([
     ApiProperty({ minimum: 0, example: 18 }),
     __metadata("design:type", Number)
 ], MonthlyBookingCountDto.prototype, "count", void 0);
+__decorate([
+    ApiProperty({
+        description: 'Booking revenue grouped by start month. Confirmed and completed bookings use their subtotal; cancelled bookings use their cancellation fee. Amounts are decimal strings.',
+        example: '1250.00',
+        pattern: '^\\d+\\.\\d{2}$',
+    }),
+    __metadata("design:type", String)
+], MonthlyBookingCountDto.prototype, "revenue", void 0);
 //# sourceMappingURL=monthly-booking-count.dto.js.map
