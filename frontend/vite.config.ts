@@ -8,9 +8,12 @@ export default defineConfig(({ mode }) => {
     process.env.ROOM_BOOKING_API_PROXY_TARGET ||
     env.ROOM_BOOKING_API_PROXY_TARGET ||
     'http://localhost:3000'
-  const scanHostname =
+  const scanHostname = (
     process.env.VITE_CHECKOUT_SCAN_HOSTNAME ||
     env.VITE_CHECKOUT_SCAN_HOSTNAME
+  )
+    ?.trim()
+    .toLowerCase()
 
   return {
     plugins: [react()],
