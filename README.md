@@ -16,10 +16,10 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 Edit `.env` and replace the placeholder values for `POSTGRES_PASSWORD` and `JWT_SECRET`. `DOCKER_DATABASE_URL` must use the same database password, the Compose service hostname `db`, and port `5432`; URL-encode reserved characters in the URL password. The database is exposed to your computer on port `5435` by default. To load sample rooms and accounts, also set a strong `DEMO_PASSWORD` (at least 8 characters, including uppercase and lowercase letters, a number, and a special character).
 
-Build and start the database, API, and frontend:
+Build and start the database, API, and frontend with the Windows helper. It selects the active default-route IPv4 address and gives that address to the QR generator, avoiding ambiguous `.local` resolution when the computer has multiple network adapters:
 
 ```powershell
-docker compose up --build -d
+.\scripts\start-local.ps1
 docker compose ps
 ```
 
@@ -40,7 +40,7 @@ docker compose exec frontend npm ci
 docker compose restart frontend
 ```
 
-For QR scanning from a phone in the Docker development setup, connect both devices to the same Wi-Fi network. Compose uses the Windows computer name with the `.local` mDNS suffix for QR links, so the name resolves to the current LAN address when the Wi-Fi network changes. Reload checkout to generate a fresh QR after changing networks. Both devices must be on a network that supports device-to-device mDNS and connections; guest Wi-Fi or client isolation may block this. If mDNS is unavailable, set `VITE_CHECKOUT_SCAN_BASE_URL` in the root `.env` to a reachable LAN URL and recreate the frontend container. When running Vite directly outside Docker, set `VITE_CHECKOUT_SCAN_HOSTNAME` or the explicit URL in `frontend/.env`. The default browser origin works when scanning from another device is not needed.
+For QR scanning from a phone, connect both devices to the same Wi-Fi network and start the stack with `.\scripts\start-local.ps1`. The helper selects the active IPv4 default route, so run it again and reload checkout after switching networks to generate a QR with the new address. If you need a specific reachable address, pass it explicitly, for example `.\scripts\start-local.ps1 -ScanBaseUrl http://192.168.1.20:5173`. Guest Wi-Fi or client isolation may still block connections between devices. When running Vite directly outside Docker, set `VITE_CHECKOUT_SCAN_HOSTNAME` or `VITE_CHECKOUT_SCAN_BASE_URL` in `frontend/.env`.
 
 To run the production Dockerfile targets locally instead, use `docker compose -f docker-compose.prod.yml up --build -d`. This serves the frontend at `http://localhost:8080`, proxies API requests to the backend, and uses a separate persistent database volume. It also applies migrations on backend startup, but does not seed demo data. Configure real secrets through a secure deployment secret manager rather than committing them to `.env`.
 

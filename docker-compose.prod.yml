@@ -17,7 +17,7 @@ services:
       timeout: 3s
       retries: 20
 
-  backend:
+  backend:    
     build:
       context: .
       dockerfile: Dockerfile
